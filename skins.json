@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-31T07:41:20Z",
+  "generatedAt": "2026-12-31T08:08:00Z",
   "skins": [
     {
       "id": "default",
@@ -13,7 +13,7 @@
       "name": "新春版",
       "description": "2027 · 丁未羊年",
       "badge": "春节限定",
-      "status": "available",
+      "status": "coming_soon",
       "statusText": "除夕前一天开放",
       "sortOrder": 10,
       "releaseAt": "2027-02-05T00:00:00+08:00",
@@ -22,10 +22,10 @@
       "maxSchemaVersion": 1,
       "minAppVersion": "1.4.0",
       "previewUrl": "https://raw.githubusercontent.com/tqtvjd/xmusic-skins/main/previews/spring-2027-v7.webp",
-      "downloadUrl": "https://github.com/tqtvjd/xmusic-skins/releases/download/spring-2027-v7/spring-2027-v7.zip",
-      "sha256": "55c63ac13847ad3dc712dfa61b0aa794ae6460a8a1eea2ea60f6bd1d1821678b",
-      "sizeBytes": 748404,
-      "updatedAt": "2026-12-31T07:41:20Z"
+      "downloadUrl": "",
+      "sha256": "",
+      "sizeBytes": 0,
+      "updatedAt": "2026-12-31T08:08:00Z"
     }
   ]
 }
