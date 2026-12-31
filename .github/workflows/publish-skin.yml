@@ -1,0 +1,70 @@
+name: Publish Skin Package
+
+on:
+  workflow_dispatch:
+    inputs:
+      skin_id:
+        description: '皮肤 ID（对应 packages/<skin_id>）'
+        required: true
+        default: 'spring-2027'
+        type: string
+      publish_to_index:
+        description: '是否同时将 skins.json 切换为 available（勾选即全网开放下载）'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate repository before packaging
+        run: python scripts/validate_skins.py
+
+      - name: Package skin ZIP
+        id: pkg
+        run: |
+          if [ "${{ inputs.publish_to_index }}" = "true" ]; then
+            python scripts/package_skin.py --skin-id "${{ inputs.skin_id }}" --out-dir dist --update-index > pkg_out.txt
+          else
+            python scripts/package_skin.py --skin-id "${{ inputs.skin_id }}" --out-dir dist > pkg_out.txt
+          fi
+          cat pkg_out.txt
+          cat pkg_out.txt >> "$GITHUB_OUTPUT"
+
+      - name: Upload ZIP to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.pkg.outputs.TAG }}"
+          ZIP="${{ steps.pkg.outputs.ZIP }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP" --clobber
+          else
+            gh release create "$TAG" "$ZIP" \
+              --title "$TAG" \
+              --notes "XMusic skin package $TAG (sha256: ${{ steps.pkg.outputs.SHA256 }})"
+          fi
+
+      - name: Validate updated skins.json and push
+        if: ${{ inputs.publish_to_index }}
+        run: |
+          python scripts/validate_skins.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add skins.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(skins): 开放主题 ${{ inputs.skin_id }} v${{ steps.pkg.outputs.VERSION }}"
+            git push
+          fi
